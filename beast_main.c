@@ -1,23 +1,11 @@
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdbool.h>
 #include <time.h>
 #include <stdlib.h>
 
 #define SIZE 5
-
-void help(char inventory[][50], const char* item_name) 
-    {
-    output(8,inventory,item_name);
-    char input;
-    do 
-        {
-    input = getchar();
-    if (input == '1')
-        output(9,inventory,item_name);
-        }
-    while (input != 'q');
-    }
 
 void output(int n, char inventory[][50], const char* item_name)
     {
@@ -242,7 +230,7 @@ void output(int n, char inventory[][50], const char* item_name)
                 printf(">> Around the stone, the dirt is disturbed. The Beast paused here. Waited. Broad, heavy footsteps circle, then head straight south. \nThe air holds its breath.\n");
                 break;
             case(42):
-                printf(">> The ground around it is torn and sunken, like something massive stomped down moments ago. \nFootprints surround the wreckage—deep, wide, water pooling inside them, still rippling. \nThen they turn—broad steps pressing south, straight ahead. The air hangs heavy, remembering the weight. You crouch low, salvaging what you can. Whatever did this was close. \n");
+                printf(">> The ground around it is torn and sunken, like something massive stomped down moments ago. \nFootprints surround the wreckage—deep, wide, water pooling inside them, still rippling. \nThen they turn—broad steps pressing south, straight ahead. The air hangs heavy, remembering the weight.\nYou crouch low, salvaging what you can. Whatever did this was close. \n");
                 break;
             case(43):
                 printf(">> The trail is raw—deep gouges in the earth, grass torn, mud streaked and wet. The Beast passed fast. \nThe footprints are massive, slick with moisture, the soil cracked wide around them. \nThe path cuts east, straight through a narrow line of trees, as if pulled by something it couldn’t ignore.\n");
@@ -631,7 +619,7 @@ void output(int n, char inventory[][50], const char* item_name)
                 printf("The blade sinks deep into the Beast's armored hide. It convulses violently, massive limbs thrashing. \nBlood steams on the cold ground. You won! Your family is avenged. The beast is no more.\n");
                 break;
             case(135):
-                printf("Your erratic strike pieces the Beast’s hide. Enraged, it lunges, claws raking at you, ripping off your arm.\nYou scream in pain, but your blow left its mark. I will bleed out and then there will be no more towns it can ever terrorize, no more families to destroy.");
+                printf("Your erratic strike pieces the Beast’s hide. Enraged, it lunges, claws raking at you, ripping off your arm.\nYou scream in pain, but your blow left its mark. \nI will bleed out and then there will be no more towns it can ever terrorize, no more families to destroy.");
                 break;
             case(136):
                 printf("Your focused dagger strike pierces the Beast’s heart. It roars, thrashes, and collapses. Blood pools beneath it.\n");
@@ -734,11 +722,45 @@ void output(int n, char inventory[][50], const char* item_name)
         }
     }
 
+void finalBattle(bool *sword,
+                 bool *dagger,
+                 bool *spear,
+                 bool *eyes,
+                 bool *hearing,
+                 bool *beartrap,
+                 bool *weakspot,
+                 bool *unscathed,
+                 bool *injured,
+                 bool *dead,
+                 char inventory[][50], 
+                 const char* item_name,
+                 bool* game_over,
+                 int* nice,
+                 int* bad);
+
 void clearInput() 
     {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {}
 }
+
+
+void help(char inventory[][50], const char* item_name) 
+    {
+    output(8,inventory,item_name);
+    char input;
+    bool valid = true;
+    while(valid)
+        {
+    input = getchar();
+    if (input == '1')
+        output(9,inventory,item_name);
+    else if (input == 'q'){
+        clearInput();
+        valid = false;
+        }
+    }
+    }
 
 char *concatenate(const char *a,
                   const char *b,
@@ -1002,12 +1024,12 @@ void track(int* playerRow, int* playerCol,char inventory[][50], const char* item
     {
     if (*playerRow == 0 && *playerCol == 1) {
         output(41,inventory,item_name);
+    } else if (*playerRow == 1 && *playerCol == 1) {
+        output(44,inventory,item_name);
+    } else if (*playerRow == 2 && *playerCol == 2) {
+        output(43,inventory,item_name);
     } else if (*playerRow == 3 && *playerCol == 3) {
         output(42,inventory,item_name);
-    } else if (*playerRow == 1 && *playerCol == 1) {
-        output(43,inventory,item_name);
-    } else if (*playerRow == 2 && *playerCol == 2) {
-        output(44,inventory,item_name);
     } else {
         output(45,inventory,item_name);
     }
@@ -1055,6 +1077,11 @@ void pick_up(const char* item_name, bool* sword, bool* dagger, int* sword_loc,
     if (strcmp(item_name, "sword")==0 || strcmp(item_name, "dagger")==0 || strcmp(item_name, "stick")==0 || strcmp(item_name, "beartrap")==0 || strcmp(item_name, "spear")==0)
     {
         if (strcmp(item_name, "beartrap") == 0 && !*fixed) {
+            if (*inventory_count == 0) {
+                output(53,inventory,item_name);
+                return;
+            }
+            else{
             for (int i = 0; i < *inventory_count; i++) {
                 if (strcmp(inventory[i], "stick") == 0) {
                     output(52,inventory,item_name);
@@ -1062,8 +1089,9 @@ void pick_up(const char* item_name, bool* sword, bool* dagger, int* sword_loc,
                 }
                 else {
                     output(53,inventory,item_name);
+                    return;
                 }
-            }
+            }}
         } else 
         {
             if ((strcmp("sword", item_name) == 0 && current_room == *sword_loc && *given_sword == true ) || 
@@ -1179,7 +1207,7 @@ void showInventory(char inventory[][50], int inventory_count, const char* item_n
      output(65, inventory, item_name);
     }
     
-cut_vines(bool* vines, 
+void cut_vines(bool* vines, 
                 bool* sword, 
                 bool* dagger,
                 char inventory[][50], 
@@ -1190,8 +1218,7 @@ cut_vines(bool* vines,
                 bool *beartrap,
                 bool *weakspot,
                 bool *unscathed,
-                bool *injured,
-                bool *oopsies,
+                bool *injured, 
                 bool *dead,
                 bool* game_over,
                 int* nice,
@@ -1201,6 +1228,7 @@ cut_vines(bool* vines,
         output(107,inventory,item_name);
     else if ((*sword))
     {
+        *vines = false;
         output(108,inventory,item_name);
         finalBattle(sword,
                  dagger,
@@ -1211,7 +1239,7 @@ cut_vines(bool* vines,
                  weakspot,
                  unscathed,
                  injured,
-                 oopsies,
+                
                  dead,
                  inventory, 
                  item_name,
@@ -1221,6 +1249,7 @@ cut_vines(bool* vines,
     }
     else if ((*dagger))
     {
+        *vines = false;
         output(109,inventory,item_name);
         finalBattle(sword,
                  dagger,
@@ -1231,7 +1260,7 @@ cut_vines(bool* vines,
                  weakspot,
                  unscathed,
                  injured,
-                 oopsies,
+                
                  dead,
                  inventory, 
                  item_name,
@@ -1404,12 +1433,12 @@ bool* hearing,char inventory[][50], const char* item_name)
     }
 
 void interact(const char* y, int* playerRow, int* playerCol, int* dialogue_hunter,
-             int* nice, int* bad, int* choice, int* sword, int* dagger,
+             int* nice, int* bad, int* choice, bool* sword, bool* dagger,
              int* dialogue_grandma, int* tries, char inventory[][50], int inventory_count,
              bool* fixed, int* current_room, bool* eyes, bool* hearing, bool* weakspot, int* sword_loc,
              int* spear_loc, int* dagger_loc, int* stick_loc, int* beartrap_loc, 
              bool* given_sword, bool* given_dagger, bool* vines, const char* item_name, bool* unscathed,
-             bool* injured, bool* oopsies, bool* dead, bool*spear, bool* beartrap, bool* game_over) 
+             bool* injured, bool* dead, bool*spear, bool* beartrap, bool* game_over) 
     {
         if (strcmp(y, "track") == 0) 
         {
@@ -1434,7 +1463,7 @@ void interact(const char* y, int* playerRow, int* playerCol, int* dialogue_hunte
                  weakspot,
                  unscathed,
                  injured,
-                 oopsies,
+                
                  dead,
                  game_over,
                  nice,
@@ -1554,7 +1583,7 @@ bool* fixed, int* stick_loc, int* beartrap_loc, int* spear_loc,
 int* dialogue_grandma, char item_name[50], bool* game_over, int* current_room,
 bool* weakspot, bool* eyes, bool* hearing, bool* spear, bool* beartrap, 
 bool*stick, bool* given_sword, bool* given_dagger, bool* vines, bool* unscathed,
-bool* injured, bool* oopsies, bool* dead) 
+bool* injured, bool* dead) 
     {
     char x[50] = "", y[50] = "", z[50] = "";
     char input_line[100];
@@ -1588,7 +1617,7 @@ bool* injured, bool* oopsies, bool* dead)
         spear_loc, dagger_loc, stick_loc,
         beartrap_loc, given_sword, given_dagger, 
         vines,item_name, unscathed, 
-        injured, oopsies, dead, spear, beartrap, game_over);
+        injured, dead, spear, beartrap, game_over);
     }
     else if (strcmp(x, "inventory") == 0 && num_args == 1) {
         showInventory(inventory, *inventory_count,item_name);
@@ -1618,7 +1647,6 @@ void printEnding(int *nice,
                  int *bad,
                  bool unscathed,
                  bool injured,
-                 bool oopsies,
                  bool dead,
                  char inventory[][50], 
                  const char* item_name) 
@@ -1656,8 +1684,7 @@ void finalBattle(bool *sword,
                  bool *beartrap,
                  bool *weakspot,
                  bool *unscathed,
-                 bool *injured,
-                 bool *oopsies,
+                 bool *injured, 
                  bool *dead,
                  char inventory[][50], 
                  const char* item_name,
@@ -1672,7 +1699,6 @@ void finalBattle(bool *sword,
 
     *unscathed = false;
     *injured   = false;
-    *oopsies   = false;
     *dead      = false;
     
     logAction("enter finalBattle");
@@ -1819,11 +1845,11 @@ fflush(stdout);
         *dead = true;
     } //else if () {
         //output(137,inventory,item_name);
-        //*oopsies = true;
+        //= true;
     //}
 
         *game_over = true;
-        printEnding(nice, bad, injured, unscathed,oopsies,dead, inventory, item_name);
+        printEnding(nice, bad, *injured, *unscathed,  *dead, inventory, item_name);
     }
     
 void logAction(const char *msg) {
@@ -1860,25 +1886,25 @@ int main() {
     int sword_loc = 12, dagger_loc = 12, stick_loc = 7, spear_loc = 13, beartrap_loc = 19;
     int dialogue_hunter = 1, tries = 0, dialogue_grandma = 1;
     char inventory[50][50], item_name[50];
-    int inventory_count = 0, s = 0, d = 0;
+    int inventory_count = 0;
     bool fixed = false, game_over = false, weakspot = false, eyes = false, given_sword = false, given_dagger = false; 
     bool hearing = false, spear = false, sword = false, dagger = false, beartrap = false, stick = false;
     int current_room = 0;
     bool vines = false;
-    bool unscathed = false, injured = false, oopsies = false, dead = false;
+    bool unscathed = false, injured = false, dead = false;
     
     startScreen(&game_over, inventory, item_name);
-    showRoomDescription(&playerRow, &playerCol, &inventory, &item_name);
+    showRoomDescription(&playerRow, &playerCol, inventory, item_name);
     while (!game_over) {
         input(&playerRow, &playerCol, &nice, &bad, &sword_loc, &dagger_loc, &choice, 
               &sword, &dagger, &dialogue_hunter, &tries, inventory, &inventory_count, 
               &fixed, &stick_loc, &beartrap_loc, &spear_loc, &dialogue_grandma,
               item_name, &game_over, &current_room, &weakspot, &eyes, 
               &hearing, &spear, &beartrap, &stick, &given_sword, &given_dagger, 
-              &vines, &unscathed, &injured, &oopsies, &dead);
+              &vines, &unscathed, &injured,  &dead);
     }
     
-    output(146,&inventory,&item_name);
+    output(146,inventory,item_name);
     
     return 0;
 }
