@@ -1,11 +1,28 @@
 #include <stdio.h>
 #include <string.h>
-#include <strings.h>
+#include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
 #include <stdlib.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #define SIZE 5
+
+bool equalsIgnoreCase(const char* left, const char* right)
+{
+    while (*left && *right)
+    {
+        if (tolower((unsigned char)*left) != tolower((unsigned char)*right))
+            return false;
+        left++;
+        right++;
+    }
+
+    return *left == *right;
+}
 
 void output(int n, char inventory[][50], const char* item_name)
     {
@@ -883,7 +900,7 @@ void stone(int* tries, bool* weakspot,char inventory[][50], const char* item_nam
             }
             int c; 
             while ((c = getchar()) != '\n' && c != EOF) {}
-            if ((strcasecmp(guess, "heart") == 0) || (strcasecmp(guess, "Heart") == 0) || (strcasecmp(guess, "heart ") == 0) || (strcasecmp(guess, "Heart ") == 0) || (strcasecmp(guess, "the heart") == 0) || (strcasecmp(guess, "The heart") == 0)) 
+            if (equalsIgnoreCase(guess, "heart") || equalsIgnoreCase(guess, "heart ") || equalsIgnoreCase(guess, "the heart"))
             {
                 output(14,inventory,item_name);
                 *tries = -1;
@@ -1856,7 +1873,7 @@ void logAction(const char *msg) {
     FILE *f = fopen("game_log.txt", "a");
     if (!f) return;
     time_t now = time(NULL);
-    fprintf(f, "%ld: %s\n", now, msg);
+    fprintf(f, "%lld: %s\n", (long long)now, msg);
     fclose(f);
 }
 
@@ -1876,6 +1893,12 @@ void showGameLog(void) {
 
 
 int main() {
+#ifdef _WIN32
+    if (!SetConsoleOutputCP(CP_UTF8)) {
+        fputs("Warning: could not set console output to UTF-8.\n", stderr);
+    }
+#endif
+
     FILE *seed = fopen("game_log.txt", "a");
     if (seed) {
         fclose(seed);
